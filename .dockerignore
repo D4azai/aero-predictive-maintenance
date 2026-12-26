@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+.venv
+data
+.idea
+notebooks
+__pycache__
+.pytest_cache
+.ruff_cache
+
+.venv-dbt
+dbt/target
+dbt/logs
+dbt/dbt_packages
+
+.venv-ml

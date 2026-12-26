@@ -1,0 +1,22 @@
+sensor_id,source_column,description,unit
+1,sensor_01,NASA C-MAPSS sensor measurement 1,source units unspecified
+2,sensor_02,NASA C-MAPSS sensor measurement 2,source units unspecified
+3,sensor_03,NASA C-MAPSS sensor measurement 3,source units unspecified
+4,sensor_04,NASA C-MAPSS sensor measurement 4,source units unspecified
+5,sensor_05,NASA C-MAPSS sensor measurement 5,source units unspecified
+6,sensor_06,NASA C-MAPSS sensor measurement 6,source units unspecified
+7,sensor_07,NASA C-MAPSS sensor measurement 7,source units unspecified
+8,sensor_08,NASA C-MAPSS sensor measurement 8,source units unspecified
+9,sensor_09,NASA C-MAPSS sensor measurement 9,source units unspecified
+10,sensor_10,NASA C-MAPSS sensor measurement 10,source units unspecified
+11,sensor_11,NASA C-MAPSS sensor measurement 11,source units unspecified
+12,sensor_12,NASA C-MAPSS sensor measurement 12,source units unspecified
+13,sensor_13,NASA C-MAPSS sensor measurement 13,source units unspecified
+14,sensor_14,NASA C-MAPSS sensor measurement 14,source units unspecified
+15,sensor_15,NASA C-MAPSS sensor measurement 15,source units unspecified
+16,sensor_16,NASA C-MAPSS sensor measurement 16,source units unspecified
+17,sensor_17,NASA C-MAPSS sensor measurement 17,source units unspecified
+18,sensor_18,NASA C-MAPSS sensor measurement 18,source units unspecified
+19,sensor_19,NASA C-MAPSS sensor measurement 19,source units unspecified
+20,sensor_20,NASA C-MAPSS sensor measurement 20,source units unspecified
+21,sensor_21,NASA C-MAPSS sensor measurement 21,source units unspecified

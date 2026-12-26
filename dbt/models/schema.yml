@@ -1,0 +1,146 @@
+version: 2
+models:
+- name: dim_dataset
+  description: 'dim_dataset: grain and key contract documented in docs/architecture/data-warehouse.md. '
+  columns:
+  - name: dataset_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+- name: dim_engine
+  description: 'dim_engine: grain and key contract documented in docs/architecture/data-warehouse.md.
+    Engine identity includes dataset version and split.'
+  columns:
+  - name: engine_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+  - name: dataset_key
+    description: Reference to dim_dataset.dataset_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_dataset')
+        field: dataset_key
+- name: dim_sensor
+  description: 'dim_sensor: grain and key contract documented in docs/architecture/data-warehouse.md. '
+  columns:
+  - name: sensor_id
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+- name: fact_engine_cycles
+  description: 'fact_engine_cycles: grain and key contract documented in docs/architecture/data-warehouse.md. '
+  columns:
+  - name: cycle_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+  - name: engine_key
+    description: Reference to dim_engine.engine_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_engine')
+        field: engine_key
+  - name: dataset_key
+    description: Reference to dim_dataset.dataset_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_dataset')
+        field: dataset_key
+- name: fact_sensor_measurements
+  description: 'fact_sensor_measurements: grain and key contract documented in docs/architecture/data-warehouse.md. '
+  columns:
+  - name: measurement_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+  - name: cycle_key
+    description: Reference to fact_engine_cycles.cycle_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('fact_engine_cycles')
+        field: cycle_key
+  - name: sensor_id
+    description: Reference to dim_sensor.sensor_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_sensor')
+        field: sensor_id
+  - name: engine_key
+    description: Reference to dim_engine.engine_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_engine')
+        field: engine_key
+  - name: value
+    description: Finite original sensor value in unspecified source units.
+    tests:
+    - not_null
+- name: fact_rul_ground_truth
+  description: 'fact_rul_ground_truth: grain and key contract documented in docs/architecture/data-warehouse.md. '
+  columns:
+  - name: cycle_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+    - relationships:
+        to: ref('fact_engine_cycles')
+        field: cycle_key
+  - name: ground_truth_rul
+    description: Retrospective remaining cycles; prohibited as an inference feature.
+    tests:
+    - not_null
+- name: fact_predictions
+  description: Actual persisted model inference events with producing MLflow run provenance.
+  columns:
+  - name: prediction_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+  - name: cycle_key
+    description: Reference to fact_engine_cycles.cycle_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('fact_engine_cycles')
+        field: cycle_key
+  - name: mlflow_run_id
+    description: Producing tracked final model run.
+    tests:
+    - not_null
+- name: fact_maintenance_alerts
+  description: 'fact_maintenance_alerts: grain and key contract documented in docs/architecture/data-warehouse.md.
+    Typed empty contract; no operational alerts exist.'
+  columns:
+  - name: alert_key
+    description: Unique grain identifier; see warehouse design.
+    tests:
+    - unique
+    - not_null
+  - name: prediction_key
+    description: Reference to fact_predictions.prediction_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('fact_predictions')
+        field: prediction_key
+  - name: cycle_key
+    description: Reference to fact_engine_cycles.cycle_key
+    tests:
+    - not_null
+    - relationships:
+        to: ref('fact_engine_cycles')
+        field: cycle_key

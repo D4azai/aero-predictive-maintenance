@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install -e '.[dev,etl]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --ignore=tests/test_ml.py
+      - run: docker compose --profile airflow config --quiet
+        env:
+          POSTGRES_PASSWORD: ci-validation-only
+          AIRFLOW_DB_PASSWORD: ci-validation-only
+  dbt-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r config/requirements-dbt.txt
+      - run: dbt parse --project-dir dbt --profiles-dir dbt
+        env:
+          POSTGRES_PASSWORD: parse-only-not-a-real-credential
+  ml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r config/requirements-ml.txt -e .
+      - run: pytest -q tests/test_ml.py

@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:16.8-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aero}
+      POSTGRES_DB: ${POSTGRES_DB:-aero}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["warehouse:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  mlflow:
+    build:
+      context: .
+      dockerfile: docker/mlflow.Dockerfile
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["mlflow:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  airflow-db:
+    profiles: [airflow]
+    image: postgres:16.8-bookworm
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_DB: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-}
+    volumes: ["airflow-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: docker/airflow.Dockerfile
+    command: standalone
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-}@airflow-db/airflow
+      PYTHONPATH: /opt/aero-source
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DBT_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-aero}
+      POSTGRES_DB: ${POSTGRES_DB:-aero}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AERO_DATABASE_URL: postgresql://${POSTGRES_USER:-aero}:${POSTGRES_PASSWORD}@postgres/${POSTGRES_DB:-aero}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./dbt:/opt/aero-dbt:ro
+      - ./src:/opt/aero-source:ro
+      - airflow-home:/opt/airflow
+      - etl-data:/opt/aero-data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8974/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+volumes:
+  warehouse:
+  mlflow:
+  airflow-db:
+  airflow-home:
+  etl-data:

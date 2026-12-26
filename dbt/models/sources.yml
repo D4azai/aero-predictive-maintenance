@@ -1,0 +1,26 @@
+version: 2
+sources:
+- name: silver
+  schema: silver
+  description: Validated immutable versioned NASA or explicitly synthetic ETL outputs.
+  tables:
+  - name: runs
+    columns:
+    - name: run_id
+      tests:
+      - not_null
+  - name: measurements
+    columns:
+    - name: run_id
+      tests:
+      - not_null
+  - name: labels
+    columns:
+    - name: run_id
+      tests:
+      - not_null
+- name: ml
+  schema: ml
+  description: Actual tracked model inference outputs; owned by the training publisher.
+  tables:
+  - name: predictions
