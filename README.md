@@ -91,3 +91,20 @@ Run `make setup-ml` to create an isolated CPU ML environment, and `make test-ml`
 The default output is `data/gold/ml/fd001-v1`; reruns verify and reuse a completed model. Use a new output directory for an explicitly versioned protocol change. `--publish` requires `AERO_DATABASE_URL` and upserts actual endpoint predictions into `ml.predictions`; dbt refreshes Gold. Model loading is restricted to trusted local artifacts. `predict_history` in `models/inference.py` accepts complete observed engine histories without labels. `make test` remains the ETL environment's test suite; `make test-ml` uses the separate ML dependencies.
 
 The manually triggered Airflow DAG `cmapss_fd001_training` trains/evaluates/publishes, then rebuilds prediction marts. Run the ETL DAG first. It is deliberately separate from routine ingestion so the official test set is not repeatedly used for model selection. Model comparison, limitations and measured final results are in [the experiment protocol](docs/experiments/ml-protocol.md) and [FD001 results](docs/experiments/fd001-results.md). LSTM is deferred as an optional experiment.
+
+## Milestone 5 application
+
+Start PostgreSQL, then run the API and frontend in separate terminals:
+
+```sh
+python3 -m venv .venv-api
+.venv-api/bin/pip install -r backend/requirements.txt
+.venv-api/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8000
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. API documentation: http://127.0.0.1:8000/docs. Vite proxies `/api` to FastAPI. A production reverse proxy must route `/api` to the backend and serve `frontend/dist`. Run `npm test`, `npm run build`, and `.venv-api/bin/python -m pytest backend/test_api.py` from their respective directories. Credentials come from the existing ignored `.env`.
+
+All dashboard values come from PostgreSQL or the persisted measured model report. Pipeline monitoring displays persisted ingestion metadata rather than claiming live scheduler status. The Three.js turbofan is an interactive illustrative model, not a calibrated physical digital twin. Maintenance alerts correctly remain empty until an alert policy exists. This local read-only application has no authentication and must not be exposed publicly without deployment hardening.
